@@ -148,7 +148,7 @@ sos-jampa/
 
 1. **Clone o repositório:**
    ```bash
-   git clone https://github.com/seu-usuario/sos-jampa.git
+   git clone https://github.com/gustavogss/sosjampa.git
    cd sos-jampa
    ```
 

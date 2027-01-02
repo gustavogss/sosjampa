@@ -16,8 +16,7 @@ jobs:
   codeql:
     name: '[desenvolvimento] SAST CodeQL JS/TS'
     runs-on: ubuntu-latest
-    environment: desenvolvimento
-    steps:
+    steps: # sem environment: nao gerar deployment duplicado de desenvolvimento
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
         with:

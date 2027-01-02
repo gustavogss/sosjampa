@@ -37,7 +37,7 @@ jobs:
     environment: desenvolvimento
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: Instalar dependencias (sem lockfile no repo)
@@ -64,7 +64,7 @@ jobs:
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: high
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - name: npm audit (relatorio; baseline legado nao bloqueia)
@@ -97,7 +97,7 @@ jobs:
     environment: homologacao # sem if: roda em toda execucao (PR/push/manual), como no jejum-smart
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm install --no-audit --no-fund

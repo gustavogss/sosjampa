@@ -1,0 +1,31 @@
+name: Release readiness (fases identificaveis)
+# Tags: homologacao/vX.Y.Z-rc.N -> homologacao | producao/vX.Y.Z -> producao/deploy
+# SAST = codeql.yml | SCA/DAST/testes = pipeline.yml | Este workflow valida AAB/permissoes/docs.
+on:
+  pull_request:
+  push:
+    branches: [main, homologacao, producao]
+    tags: ['homologacao/**', 'producao/**', 'v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  dev:
+    name: '[DEV] Validar config de release (EAS/AAB/permissoes)'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/validate-release-config.js
+      - name: Dashboard da fase (Step Summary)
+        run: |
+          echo '## Release readiness' >> $GITHUB_STEP_SUMMARY
+          echo "- Ref/tag: $GITHUB_REF" >> $GITHUB_STEP_SUMMARY
+          echo "- SHA: $GITHUB_SHA" >> $GITHUB_STEP_SUMMARY
+          echo '- Fases: [DEV] aqui | [SAST] CodeQL | [SCA]/[DAST]/testes pipeline.yml | [HOMOLOGACAO]/[PRODUCAO] environments + EAS' >> $GITHUB_STEP_SUMMARY
+          echo '- Docs: docs/PIPELINE.md docs/OBSERVABILIDADE.md docs/PLAY-STORE.md' >> $GITHUB_STEP_SUMMARY

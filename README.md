@@ -218,3 +218,14 @@ Este projeto é disponibilizado sob a licença **MIT** — sinta-se livre para u
 <div align="center">
   <sub>Construído com solidariedade e tecnologia para apoiar João Pessoa - PB. 💙</sub>
 </div>
+
+
+## 🏛️ Impacto social e uso por órgãos públicos
+
+O **SOS Jampa** é o projeto mais completo deste perfil: uma plataforma voluntária para coordenar doações, distribuição de mantimentos e auxílio emergencial a famílias em João Pessoa – PB. Por ser open source, ele **pode ser usado e adaptado por órgãos públicos** — por exemplo, prefeituras, defesas civis e secretarias estaduais — para apoiar o atendimento a ocorrências e a gestão de ações humanitárias no estado, sem custo de licença.
+
+## 💖 Apoie este projeto
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-US%241-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/gustavogss)
+
+Manter uma plataforma de impacto social exige tempo contínuo de desenvolvimento, testes e evolução. Se você acredita em tecnologia a serviço da comunidade — ou se este projeto pode ajudar seu órgão, instituição ou cidade — considere apoiar meu trabalho open source com **US$ 1** pelo [GitHub Sponsors](https://github.com/sponsors/gustavogss). Cada apoio ajuda a manter o SOS Jampa vivo e evoluindo. Obrigado!

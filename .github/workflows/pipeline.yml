@@ -1,0 +1,145 @@
+name: Pipeline de Seguranca (desenvolvimento -> homologacao -> producao)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags:
+      - 'desenvolvimento-*'
+      - 'homologacao-*'
+      - 'producao-*'
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      fase:
+        description: 'Fase alvo'
+        required: true
+        default: homologacao
+        type: choice
+        options: [desenvolvimento, homologacao, producao]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  EXPO_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: placeholder-anon-key-for-ci-build-only
+
+jobs:
+  qualidade:
+    name: '[desenvolvimento] Quality + Testes + Build config'
+    runs-on: ubuntu-latest
+    environment: desenvolvimento
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Instalar dependencias (sem lockfile no repo)
+        run: npm install --no-audit --no-fund
+      - name: TypeScript (quality gate)
+        run: npx tsc --noEmit
+      - name: Lint (quality gate)
+        run: npm run lint
+      - name: Testes smoke (node:test)
+        run: node --test scripts/ci/smoke.test.mjs
+      - name: Build config Expo (validacao)
+        run: npm install --no-save --no-audit --no-fund ajv@^8.17.1 && npx expo config --type public > /dev/null
+
+  sca:
+    name: '[desenvolvimento] SCA (dependencias)'
+    runs-on: ubuntu-latest
+    environment: desenvolvimento
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependency Review (PR, bloqueia high+ novo)
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: npm audit (relatorio; baseline legado nao bloqueia)
+        run: |
+          npm install --package-lock-only --no-audit --no-fund
+          npm audit --json > npm-audit.json || true
+          npm audit || true
+      - name: Trivy FS scan (SCA + misconfig, relatorio)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: '0'
+          format: table
+          output: trivy-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sca-relatorios-${{ github.sha }}
+          path: |
+            npm-audit.json
+            trivy-report.txt
+          if-no-files-found: ignore
+
+  homologacao:
+    name: '[homologacao] Build web + DAST (OWASP ZAP baseline)'
+    runs-on: ubuntu-latest
+    needs: [qualidade, sca]
+    if: github.event_name != 'workflow_dispatch' || inputs.fase != 'desenvolvimento'
+    environment: homologacao
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm install --no-audit --no-fund
+      - name: Build web (Expo export)
+        run: npm install --no-save --no-audit --no-fund ajv@^8.17.1 && npx expo export --platform web --output-dir dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: homologacao-dist-${{ github.sha }}
+          path: dist
+      - name: Servir build para DAST
+        run: |
+          python3 -m http.server 8080 --directory dist &
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/ > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:8080/ > /dev/null
+      - name: DAST OWASP ZAP baseline (relatorio)
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: http://localhost:8080
+          fail_action: false
+          allow_issue_writing: false
+
+  deploy-producao:
+    name: '[producao] Deploy (manual, com aprovacao)'
+    runs-on: ubuntu-latest
+    needs: [homologacao]
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.fase == 'producao') ||
+      startsWith(github.ref, 'refs/tags/producao-') ||
+      startsWith(github.ref, 'refs/tags/v')
+    environment: producao
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gate de deploy (sem deploy automatico)
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          echo 'Deploy de producao aprovado manualmente via environment producao.'
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo '::warning::EXPO_TOKEN nao configurado: nenhum deploy executado. Configure o secret e rode novamente.'
+            exit 0
+          fi
+          npm install --no-audit --no-fund
+          npx eas-cli@latest build --platform all --profile producao --non-interactive --no-wait

@@ -6,7 +6,7 @@ const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
 test('package.json: nome, versao e scripts essenciais', () => {
   const pkg = readJson('package.json');
-  assert.equal(pkg.name, 'sosjampa');
+  assert.equal(pkg.name, 'sos-jampa');
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
   assert.ok(pkg.scripts.start, 'script start');
   assert.ok(pkg.scripts.lint, 'script lint');

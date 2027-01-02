@@ -119,7 +119,7 @@ jobs:
         with:
           target: http://localhost:8080
           fail_action: false
-          artifact_name: zap-baseline-${{ github.sha }}
+          allow_issue_writing: false
 
   deploy-producao:
     name: '[producao] Deploy (manual, com aprovacao)'

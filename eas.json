@@ -1,0 +1,29 @@
+{
+  "cli": { "version": ">= 12.0.0", "appVersionSource": "local" },
+  "build": {
+    "desenvolvimento": {
+      "distribution": "internal",
+      "channel": "desenvolvimento",
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_APP_ENV": "desenvolvimento" }
+    },
+    "homologacao": {
+      "distribution": "internal",
+      "channel": "homologacao",
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_APP_ENV": "homologacao" }
+    },
+    "producao": {
+      "distribution": "store",
+      "channel": "producao",
+      "autoIncrement": true,
+      "android": { "buildType": "app-bundle" },
+      "env": { "EXPO_PUBLIC_APP_ENV": "producao" }
+    }
+  },
+  "submit": {
+    "producao": {
+      "android": { "track": "internal", "releaseStatus": "draft" }
+    }
+  }
+}

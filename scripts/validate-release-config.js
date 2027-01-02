@@ -1,0 +1,13 @@
+const fs = require('fs');
+const app = JSON.parse(fs.readFileSync('app.json', 'utf8')).expo;
+const eas = JSON.parse(fs.readFileSync('eas.json', 'utf8'));
+const fail = (m) => { console.error('FAIL:', m); process.exitCode = 1; };
+for (const p of ['desenvolvimento', 'homologacao', 'producao']) if (!eas.build[p]) fail('missing EAS profile ' + p);
+if (eas.build.producao.android.buildType !== 'app-bundle') fail('producao must build AAB (app-bundle)');
+if (eas.submit.producao.android.releaseStatus !== 'draft') fail('submit must stay draft (no auto-publish)');
+if (!app.android.package) fail('android.package missing');
+if (!Number.isInteger(app.android.versionCode) || app.android.versionCode < 1) fail('android.versionCode must be a positive integer');
+const perms = app.android.permissions || [];
+if (new Set(perms).size !== perms.length) fail('duplicate Android permissions');
+for (const d of ['docs/PLAY-STORE.md', 'docs/PRIVACIDADE.md', 'docs/OBSERVABILIDADE.md', 'docs/PIPELINE.md']) if (!fs.existsSync(d)) fail('missing ' + d);
+if (!process.exitCode) console.log('release config OK:', app.android.package, app.version, 'versionCode', app.android.versionCode);

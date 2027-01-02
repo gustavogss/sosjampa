@@ -92,7 +92,7 @@
     "expo-symbols": "~0.4.5",
     "expo-system-ui": "~5.0.8",
     "expo-task-manager": "~13.1.5",
-    "expo-video": "~2.2.2",
+    "expo-video": "~58.0.14",
     "expo-web-browser": "~14.1.6",
     "graphql": "^15.3.0",
     "immutable": "^4.0.0",

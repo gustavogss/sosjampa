@@ -4,7 +4,7 @@ Status: rascunho para revisão. Nada aqui publica o app. O perfil EAS producao g
 
 ## Identidade
 - Nome: SOS Jampa
-- Pacote Android: com.gustavogss.sosjampa (app.json)
+- Pacote Android: com.gsolucoesapps.sosjampa (app.json)
 - Versão: 1.0.0 / versionCode inicial: 1 (autoIncrement no perfil producao)
 - Categoria sugerida: Social (alternativa: Estilo de vida) — confirmar no Play Console
 - Idioma principal: pt-BR

@@ -342,7 +342,7 @@ export default function SuppliesScreen() {
           <View style={styles.empty}>
             <MaterialIcons name="inventory-2" size={48} color={Colors.textSubtle} />
             <Text style={styles.emptyTitle}>Nenhum item encontrado</Text>
-            <Text style={styles.emptyDesc}>Toque em "Adicionar" para cadastrar mantimentos via QR Code ou manualmente.</Text>
+            <Text style={styles.emptyDesc}>Toque em &quot;Adicionar&quot; para cadastrar mantimentos via QR Code ou manualmente.</Text>
           </View>
         }
       />

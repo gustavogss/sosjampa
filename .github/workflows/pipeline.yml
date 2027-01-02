@@ -82,7 +82,7 @@ jobs:
           exit-code: '0'
           format: table
           output: trivy-report.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: sca-relatorios-${{ github.sha }}
@@ -105,7 +105,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Build web (Expo export)
         run: npm install --no-save --no-audit --no-fund ajv@^8.17.1 && npx expo export --platform web --output-dir dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: homologacao-dist-${{ github.sha }}
           path: dist

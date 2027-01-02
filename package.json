@@ -9,7 +9,7 @@
     "web": "expo start --web",
     "lint": "expo lint", "test": "node --test scripts/ci/smoke.test.mjs", "typecheck": "tsc --noEmit"
   },
-  "overrides": { "ajv": "^8.17.1" }, "dependencies": {
+  "overrides": { "@expo/config-plugins": { "ajv": "^8.17.1" }, "ajv-formats": { "ajv": "^8.17.1" } }, "dependencies": {
     "@apollo/client": "^3.4.10",
     "@expo-google-fonts/inter": "^0.4.1",
     "@expo/metro-runtime": "5.0.4",

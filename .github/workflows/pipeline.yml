@@ -49,7 +49,7 @@ jobs:
       - name: Testes smoke (node:test)
         run: node --test scripts/ci/smoke.test.mjs
       - name: Build config Expo (validacao)
-        run: npx expo config --type public > /dev/null
+        run: npm install --no-save --no-audit --no-fund ajv@^8.17.1 && npx expo config --type public > /dev/null
 
   sca:
     name: '[desenvolvimento] SCA (dependencias)'
@@ -104,7 +104,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - run: npm install --no-audit --no-fund
       - name: Build web (Expo export)
-        run: npx expo export --platform web --output-dir dist
+        run: npm install --no-save --no-audit --no-fund ajv@^8.17.1 && npx expo export --platform web --output-dir dist
       - uses: actions/upload-artifact@v4
         with:
           name: homologacao-dist-${{ github.sha }}

@@ -218,3 +218,19 @@ Este projeto é disponibilizado sob a licença **MIT** — sinta-se livre para u
 <div align="center">
   <sub>Construído com solidariedade e tecnologia para apoiar João Pessoa - PB. 💙</sub>
 </div>
+
+
+## 🔐 Pipeline de Segurança (CI/CD)
+
+[![Pipeline de Segurança](https://github.com/gustavogss/sosjampa/actions/workflows/pipeline.yml/badge.svg)](https://github.com/gustavogss/sosjampa/actions/workflows/pipeline.yml)
+[![SAST CodeQL](https://github.com/gustavogss/sosjampa/actions/workflows/codeql.yml/badge.svg)](https://github.com/gustavogss/sosjampa/actions/workflows/codeql.yml)
+
+O SOS Jampa conta com uma pipeline de segurança do build ao deploy, organizada em três fases — **desenvolvimento → homologação → produção** — com environments, labels (`fase:*`) e tags identificando cada fase:
+
+| Fase | O que roda |
+|---|---|
+| 🛠️ **Desenvolvimento** | TypeScript, ESLint, testes, validação do Expo, SAST com CodeQL e SCA (Dependency Review, npm audit e Trivy) |
+| 🧪 **Homologação** | Build web (Expo export) e DAST com OWASP ZAP baseline sobre o build |
+| 🚀 **Produção** | Deploy manual, somente com aprovação no environment `producao` — sem deploy automático |
+
+Os checks de qualidade, SCA, homologação/DAST e SAST são obrigatórios para merge na `main`. Detalhes, gatilhos e tags de cada fase em **[docs/PIPELINE.md](docs/PIPELINE.md)**.
